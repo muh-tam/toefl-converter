@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOEFL PBT Score Converter by LKPB Indonesia</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    fieldset { margin-bottom: 20px; padding: 15px; }
+    label { display: inline-block; width: 150px; }
+    .output { font-weight: bold; }
+    .row { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>TOEFL PBT Score Converter by LKPB Indonesia</h1>
+  <fieldset>Ubah Skor Asli ke Converted Score</legend>
+    <div class="row">
+      <label for="raw1">Section 1 (raw 0–50):</label>
+      <input type="number" id="raw1" min="0" max="50" value="0" />
+      → <span id="conv1" class="output">24</span>
+    </div>
+    <div class="row">
+      <label for="raw2">Section 2 (raw 0–50):</label>
+      <input type="number" id="raw2" min="0" max="50" value="0" />
+      → <span id="conv2" class="output">20</span>
+    </div>
+    <div class="row">
+      <label for="raw3">Section 3 (raw 0–50):</label>
+      <input type="number" id="raw3" min="0" max="50" value="0" />
+      → <span id="conv3" class="output">21</span>
+    </div>
+    <div class="row">
+      <label>Total Converted Sum:</label>
+      <span id="sumConv" class="output">65</span>
+    </div>
+    <div class="row">
+      <label>Average Score:</label>
+      <span id="avgConv" class="output">21.67</span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Ubah Converted Skor ke Skor Asli</legend>
+    <div class="row">
+      <label for="inConv1">Sect 1 (conv 24–68):</label>
+      <input type="number" id="inConv1" min="24" max="68" value="24" />
+      → <span id="outRaw1" class="output">0</span>
+    </div>
+    <div class="row">
+      <label for="inConv2">Sect 2 (conv 20–68):</label>
+      <input type="number" id="inConv2" min="20" max="68" value="20" />
+      → <span id="outRaw2" class="output">0</span>
+    </div>
+    <div class="row">
+      <label for="inConv3">Sect 3 (conv 21–67):</label>
+      <input type="number" id="inConv3" min="21" max="67" value="21" />
+      → <span id="outRaw3" class="output">0</span>
+    </div>
+  </fieldset>
+
+  <script>
+    // Mappings from raw correct answers to converted scores
+    const mapping1 = {0:24,1:25,2:26,3:27,4:28,5:29,6:30,7:31,8:32,9:32,10:33,11:35,12:37,13:38,14:39,15:41,16:41,17:42,18:43,19:44,20:45,21:45,22:46,23:47,24:47,25:48,26:48,27:49,28:49,29:50,30:51,31:51,32:52,33:52,34:53,35:54,36:54,37:55,38:56,39:57,40:57,41:58,42:59,43:60,44:61,45:62,46:63,47:65,48:66,49:67,50:68};
+    const mapping2 = {0:20,1:20,2:21,3:22,4:23,5:25,6:26,7:27,8:29,9:31,10:33,11:35,12:36,13:37,14:38,15:40,16:40,17:41,18:42,19:43,20:44,21:45,22:46,23:47,24:48,25:49,26:50,27:51,28:52,29:53,30:54,31:55,32:56,33:57,34:58,35:60,36:61,37:63,38:65,39:67,40:68};
+    const mapping3 = {0:21,1:22,2:23,3:23,4:24,5:26,6:26,7:27,8:28,9:28,10:29,11:30,12:31,13:32,14:34,15:35,16:36,17:37,18:38,19:39,20:40,21:41,22:42,23:43,24:43,25:44,26:45,27:46,28:46,29:47,30:48,31:48,32:49,33:50,34:51,35:52,36:52,37:53,38:54,39:54,40:55,41:56,42:57,43:58,44:59,45:60,46:61,47:63,48:65,49:66,50:67};
+
+    // Inverse maps conv -> raw list
+    function invertMap(map) {
+      const inv = {};
+      for (let r in map) {
+        const c = map[r];
+        inv[c] = inv[c] || [];
+        inv[c].push(r);
+      }
+      return inv;
+    }
+    const inv1 = invertMap(mapping1);
+    const inv2 = invertMap(mapping2);
+    const inv3 = invertMap(mapping3);
+
+    // Elements
+    const raw1 = document.getElementById('raw1');
+    const raw2 = document.getElementById('raw2');
+    const raw3 = document.getElementById('raw3');
+    const conv1 = document.getElementById('conv1');
+    const conv2 = document.getElementById('conv2');
+    const conv3 = document.getElementById('conv3');
+    const sumConv = document.getElementById('sumConv');
+    const avgConv = document.getElementById('avgConv');
+
+    const inConv1 = document.getElementById('inConv1');
+    const inConv2 = document.getElementById('inConv2');
+    const inConv3 = document.getElementById('inConv3');
+    const outRaw1 = document.getElementById('outRaw1');
+    const outRaw2 = document.getElementById('outRaw2');
+    const outRaw3 = document.getElementById('outRaw3');
+
+    function updateConverted() {
+      const v1 = mapping1[raw1.value] ?? 'N/A';
+      const v2 = mapping2[raw2.value] ?? 'N/A';
+      const v3 = mapping3[raw3.value] ?? 'N/A';
+      conv1.textContent = v1;
+      conv2.textContent = v2;
+      conv3.textContent = v3;
+      const nums = [v1, v2, v3].map(x=>isNaN(x)?0:parseInt(x));
+      const sum = nums.reduce((a,b)=>a+b, 0);
+      sumConv.textContent = sum;
+      avgConv.textContent = ((sum*10)/3).toFixed(2);
+    }
+
+    function updateRaw() {
+      const c1 = inConv1.value;
+      const c2 = inConv2.value;
+      const c3 = inConv3.value;
+      outRaw1.textContent = (inv1[c1] || ['N/A']).join(', ');
+      outRaw2.textContent = (inv2[c2] || ['N/A']).join(', ');
+      outRaw3.textContent = (inv3[c3] || ['N/A']).join(', ');
+    }
+
+    raw1.addEventListener('input', updateConverted);
+    raw2.addEventListener('input', updateConverted);
+    raw3.addEventListener('input', updateConverted);
+    inConv1.addEventListener('input', updateRaw);
+    inConv2.addEventListener('input', updateRaw);
+    inConv3.addEventListener('input', updateRaw);
+
+    // Initialize
+    updateConverted();
+    updateRaw();
+  </script>
+</body>
+</html>
